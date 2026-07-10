@@ -1,29 +1,30 @@
 ---
 name: execution-update-loop
-description: Implement plan.md after reviewing independently discovered related files, then loop with fresh reviewer and design-agent passes until PASS. Use design-agent to turn implementation-review findings into implementation/refactor direction that makes the code match plan.md.
+description: Implement plan.md after reading goal.md as the sole PM decision source, deliverable.md as its detailed canonical resolution, and independently discovered related files. Use fresh reviewer and design-agent passes without compatibility-style patching or unrelated scope expansion.
 ---
 
 # Execution Update Loop
 
-1. Read `plan.md` and all related files before editing.
-2. Implement the plan in the repo.
-3. Spawn one fresh reviewer to compare the current git changes against `plan.md`.
-4. While the reviewer runs, wait. Do not inspect files, do not edit files, do not start other agents.
-5. If the reviewer returns `PASS`, close it and stop.
-6. If the reviewer returns findings, close it, spawn fresh `design-agent` sub-agent.
-7. `design-agent` inspects the review findings from fresh context and proposes implementation/refactor direction for `main`: what code paths, files, tests, validation, or cleanup must change so the implementation fully matches `plan.md`.
-8. `main` fixes the implementation from the `design-agent` direction, then repeats from step 3 with a new reviewer.
-9. If a real blocker remains, report it with file evidence.
+Reviewer: fresh sub-agent with no context.
+
+1. Read `goal.md` for PM decisions, `deliverable.md` for their detailed canonical architecture, `plan.md`, and directly related files before editing.
+2. Implement the plan in the repo. Do not restore behavior that `goal.md` intentionally ends or introduce compatibility/parallel paths.
+3. Spawn one fresh reviewer to compare current changes against `goal.md`, `deliverable.md`, and `plan.md`.
+4. While the reviewer runs, wait. Do not inspect files, edit files, or start other agents.
+5. If the reviewer returns `PASS`, stop.
+6. If it returns findings, spawn `design-agent` with no context.
+7. `design-agent` inspects the goal, deliverable, plan, findings, current changes, and directly related files, then gives implementation/refactor direction for `main`.
+8. `main` fixes real, goal-relevant findings from that direction and repeats from step 3 with a new reviewer.
+9. Report a real blocker only when it prevents a goal decision or canonical deliverable from being completed.
 
 Reviewer prompt:
 
 ```text
-you are the reviewer, review the current implementation under '{path/to/repo/folder}' against '{path/to/plan/file}.md' carefully. use git diff and git status to compare the changes to the plan, cross-check related files, and verify whether the implementation fully matches the plan. Do not limit review to changed files, plan-named files, or implementation claims. Independently search the project for source-of-truth contracts, peer implementations, closest analogous patterns, schemas, registrations, tests, cleanup paths, and ownership boundaries needed to decide whether the implementation is canonical and complete. Gate: forbid meaningless encapsulation; do not allow extracting one or two lines into a method when it has no reuse value, hides no complexity, and expresses no stable domain meaning, especially null fallbacks, field forwarding, or simple getter wrappers. Allow extraction only when reused, when the name materially explains business intent, or when it isolates complex/error-prone constraints; otherwise require inline code to preserve reading context. report concrete mismatches, missing work, regressions, or validation gaps as a zero-to-complete fix path, not a checklist. You must perform the review by yourself. Do not edit any files, do not use any skills, do not spawn any sub-agents.
+Review the current implementation under `{path/to/repo/folder}` against `{path/to/goal.md}`, `{path/to/deliverable.md}`, and `{path/to/plan.md}`. goal.md is the sole PM decision source; deliverable.md gives it detailed canonical architecture; plan.md defines execution. Use git diff and git status, then independently inspect directly related source-of-truth contracts, peer patterns, and consumers. Fail a change that generalizes, renames, substitutes, or contradicts a goal requirement. Report only concrete mismatches, regressions, or validation gaps that block the goal or deliverable; do not turn unrelated design improvements into scope. Fail compatibility paths, aliases, fallbacks, duplicate contracts, old/new parallel behavior, incomplete direct migrations, dead legacy code, and meaningless one- or two-line wrappers unless they are reused, express stable domain meaning, or isolate complex/error-prone constraints. A goal requirement explicitly replacing old behavior is not a regression. Return a zero-to-complete fix path. Do not edit files, use skills, or spawn sub-agents.
 ```
-
 
 Design-agent prompt:
 
 ```text
-Review these implementation review findings from scratch: `{review findings}`. Goal: make the current implementation under '{path/to/repo/folder}' fully match '{path/to/plan/file}.md'. Inspect the plan, current git changes, and all related files needed to decide what code paths, files, tests, validation, or cleanup must change. Do not limit design review to files named by the findings, plan, or diff. Independently search the project for source-of-truth contracts, peer implementations, closest analogous patterns, schemas, registrations, tests, cleanup paths, and ownership boundaries before deciding implementation direction. Boundary rule: identify the smallest owning scope for each contract or refactor, and keep contract design inside that scope. Do not propose contracts/helpers that cross module, layer, domain, UI, API, storage, job, or package boundaries; use existing boundary interfaces and keep internal contracts local. Rule: forbid meaningless encapsulation; do not recommend extracting one or two lines into a method when it has no reuse value, hides no complexity, and expresses no stable domain meaning, especially null fallbacks, field forwarding, or simple getter wrappers. Recommend extraction only when reused, when the name materially explains business intent, or when it isolates complex/error-prone constraints; otherwise direct main to inline code to preserve reading context. Produce implementation/refactor direction only. Do not edit files, do not use skills, do not spawn sub-agents.
+Review these implementation findings from scratch: `{review findings}`. Read `{path/to/goal.md}`, `{path/to/deliverable.md}`, `{path/to/plan.md}`, current changes, and directly related files. Produce implementation/refactor direction only. Preserve every goal decision and its detailed canonical architecture; do not restore intentionally removed behavior, add compatibility paths, or broaden the task into unrelated cleanup. Independently identify the canonical owner and direct consumers necessary for a complete fix. Keep contracts inside their owning boundary and avoid meaningless one- or two-line abstractions unless reused, domain-meaningful, or isolating complex/error-prone constraints. If a finding conflicts with the goal/deliverable or needs an unresolved PM decision, return a blocker for goal.md instead of designing around it. Do not edit files, use skills, or spawn sub-agents.
 ```

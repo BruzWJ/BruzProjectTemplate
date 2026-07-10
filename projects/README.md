@@ -13,7 +13,7 @@ A project folder should contain source code, package configuration, project-spec
 
 ## Relationship To Tasks
 
-Tasks reference project files from `../tasks/<task-name>/deliverable.md` and `../tasks/<task-name>/plan.md`.
+Tasks reference project files from `../tasks/<task-name>/goal.md`, `../tasks/<task-name>/deliverable.md`, and `../tasks/<task-name>/plan.md`.
 
 The source project should not contain task-local planning notes unless those notes are part of product documentation. Keep temporary analysis, open questions, and execution plans in the task folder.
 

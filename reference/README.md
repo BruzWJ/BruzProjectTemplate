@@ -14,6 +14,7 @@ Reference files are inputs for planning and implementation. They are not active 
 Use `task-folder-template/` when creating a new task:
 
 ```text
+tasks/<task-name>/goal.md
 tasks/<task-name>/deliverable.md
 tasks/<task-name>/plan.md
 ```

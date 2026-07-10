@@ -3,29 +3,17 @@
 Task Name: {{TASK_NAME}}
 Date: {{DATE}}
 
-## Goal
+> Read `goal.md` as the sole PM decision source and `deliverable.md` as its detailed canonical resolution. This file is the execution instruction; it must not duplicate, change, generalize, rename, or substitute either input.
 
-## Context / Current State
+## Preconditions
 
-## Success Criteria
+- Required project state:
+- Required decisions resolved:
 
-## Non-Goals
+## Canonical Implementation Summary
 
-## Key Decisions
-
-## Terminology / Concepts
-
-## Constraints / Invariants
-
-## Dependencies / Preconditions
-
-## Assumptions
-
-## Scope
-
-### In Scope
-
-### Out of Scope
+- Deliverable decisions this plan executes:
+- Old behavior/contracts this plan removes:
 
 ## Implementation Order
 
@@ -33,36 +21,38 @@ Date: {{DATE}}
 2. {{STEP_2}}
 3. {{STEP_3}}
 
-## Affected Files / Areas
+## Affected Files / Symbols
 
-## Impact
+- TBD
 
-### Data / Schema
+## Contract / Migration Work
 
-### API
+- Data/schema:
+- Services/APIs/tools:
+- UI/runtime/permissions:
+- Direct consumer migration and cleanup:
 
-### Runtime / Services
-
-### UI
-
-### Docs
-
-### Other
-
-## Validation / Testing
+## Validation
 
 ### Automated
 
+- TBD
+
 ### Manual
 
-### Edge Cases
+- TBD
 
-## Risks
+### Cleanup Checks
 
-## Rollback / Fallback
+- TBD
 
-## Open Questions (must resolve before execution)
+## Open Blockers
 
-## Explicitly Rejected Shortcuts
+Leave empty before execution.
+
+- TBD
 
 ## References
+
+- `goal.md`
+- `deliverable.md`

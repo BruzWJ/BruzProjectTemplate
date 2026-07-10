@@ -4,10 +4,11 @@ This template turns a request into a reviewed implementation through four local 
 
 ```mermaid
 flowchart LR
-    A[Request] --> B[deliverable.md]
-    B --> C[plan.md]
-    C --> D[Implementation]
-    D --> E[Reviewed branch]
+    A[Request] --> B[goal.md]
+    B --> C[deliverable.md]
+    C --> D[plan.md]
+    D --> E[Implementation]
+    E --> F[Reviewed branch]
 ```
 
 Compatibility-style patches are not allowed. Work must end as a canonical system design: reuse or centralize canonical contracts, migrate callers, and remove old, duplicate, fallback, alias, side-support, and legacy paths.
@@ -22,7 +23,7 @@ Compatibility-style patches are not allowed. Work must end as a canonical system
 ## Task Lifecycle
 
 1. Create `tasks/<task-name>/` from `reference/task-folder-template/`.
-2. Use `skills/deliverable-update-loop/SKILL.md` to write `deliverable.md`.
+2. Use `skills/deliverable-update-loop/SKILL.md` to write `goal.md` and `deliverable.md`.
 3. Use `skills/plan-update-loop/SKILL.md` to write `plan.md`.
 4. Use `skills/execution-update-loop/SKILL.md` to implement `plan.md`.
 5. Use `skills/review-fix-loop/SKILL.md` when branch review finds issues.
@@ -31,18 +32,19 @@ Compatibility-style patches are not allowed. Work must end as a canonical system
 
 ### `deliverable-update-loop`
 
-Creates the product and architecture contract.
+Creates a small behavior goal and the architecture contract.
 
 ```mermaid
 flowchart LR
-    A[Request] --> B[main writes deliverable]
-    B --> C{reviewer}
-    C -->|PASS| D[stop: ready for plan]
-    C -->|PM decision missing| E[stop: ask PM]
-    C -->|findings| B
+    A[Request] --> B[goal.md]
+    B --> C[deliverable.md]
+    C --> D{reviewer}
+    D -->|PASS| E[stop: ready for plan]
+    D -->|PM question| F[stop: ask PM]
+    D -->|finding| C
 ```
 
-Stop when `deliverable.md` has explicit product intent, ownership, canonical pattern map, contract requirements, removal/refactor requirements, validation, and PM decisions.
+Stop when `goal.md` has explicit behavior and `deliverable.md` has the direct canonical contract, migration/removal, and validation needed for it.
 
 ### `plan-update-loop`
 
@@ -50,7 +52,7 @@ Turns `deliverable.md` into executable steps.
 
 ```mermaid
 flowchart LR
-    A[deliverable.md] --> B[main writes plan]
+    A[goal.md + deliverable.md] --> B[main writes plan]
     B --> C{reviewer}
     C -->|PASS| D[stop: ready for execution]
     C -->|findings| E[design-agent]
@@ -67,7 +69,7 @@ Implements `plan.md`.
 
 ```mermaid
 flowchart LR
-    A[plan.md] --> B[main edits]
+    A[goal.md + deliverable.md + plan.md] --> B[main edits]
     B --> C{reviewer}
     C -->|PASS| D[stop: implementation done]
     C -->|findings| E[design-agent]
@@ -83,7 +85,7 @@ Fixes review findings until the branch passes macro review.
 
 ```mermaid
 flowchart LR
-    A[macro findings] --> B[main verifies]
+    A[goal.md + macro findings] --> B[main verifies]
     B --> C{real?}
     C -->|no| H[macro-reviewer]
     C -->|yes| D[design-agent]
@@ -100,8 +102,9 @@ Stop when macro-reviewer passes. Main performs edits; review agents do not edit 
 
 ## Quality Rules
 
-- `deliverable.md` is the source of product and architecture truth.
-- `plan.md` must follow `deliverable.md`; it must not invent or weaken decisions.
+- `goal.md` is the compact, sole source of PM requirements and decisions, including explicit PM architecture.
+- `deliverable.md` gives every goal requirement its detailed canonical technical resolution.
+- `plan.md` must follow both files; it must not invent or weaken decisions.
 - Existing patterns must be classified as canonical-to-reuse, needs-refactor, or legacy-to-remove.
 - First-class, realtime, Yjs-backed, MCP/copilot edit/read/list, and system-wide refactor requests require explicit architecture decisions.
 - If current behavior is obsolete, migrate callers and remove the old path.
